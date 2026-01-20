@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cadastro - ConectaBem</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1 class="titulo">Cadastre sua instituição</h1>
+  <header>
+    
+    <nav><br><a href="index.html">Voltar</a> | <a href="instituicoes.html">Lista</a></nav><br>
+  </header>
+
+  <main>
+    <form id="cadastroForm">
+      <label>Nome da instituição (obrigatório)<input name="nome" required /></label>
+      <label>Cidade<input name="cidade" required /></label>
+      <label>Contato (telefone ou e-mail)<input name="contato" required/></label>
+      <label>O que precisa? (obrigatório)<input name="precisa" required placeholder="ex: alimentos, roupas" /></label>
+      <button class="botaoc" type="submit">Cadastrar</button>
+    </form>
+
+    <div id="msg"></div>
+  </main>
+
+  <script>
+  document.getElementById('cadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const data = {
+      name: f.get('nome'),
+      city: f.get('cidade'),
+      contact: f.get('contato'),
+      needs: f.get('precisa')
+    };
+    const res = await fetch('/api/institutions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const j = await res.json();
+    const msg = document.getElementById('msg');
+    if (res.ok) {
+      msg.innerText = 'Instituição cadastrada! ID: ' + j.id;
+      e.target.reset();
+    } else {
+      msg.innerText = 'Erro: ' + (j.error || 'desconhecido');
+    }
+  });
+  </script>
+</body>
+</html>
